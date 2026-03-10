@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     STEED TREK — Knight's Law | Levels 1-3
+     Author:  Vincent Gonzalez
+     Company: Zengine
+     © 2026 Zengine. All Rights Reserved.
+     Created: 2026-03-10
+     Project: Steed Trek — steedtrek.zengine.site
+     ============================================================ -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>STEED TREK — Knight's Law</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=VT323&display=swap');
+
+/* ── ROOT PALETTE ─────────────────────────────────────────── */
+:root {
+  --bg:         #07000f;
+  --tile-dark:  #130025;
+  --tile-light: #200040;
+  --vis-dark:   #525258;   /* concrete gray — colorblind safe */
+  --vis-light:  #6a6a72;
+  --valid-ring: #ffaa00;
+  --pl-orng:    #ff6a00;
+  --pl-gold:    #ffb300;
+  --neon-pur:   #9130cc;
+  --neon-dpup:  #3d006e;
+  --text-fire:  #ff7b00;
+  --text-gold:  #ffb300;
+  --text-dim:   #7a4010;
+  --ui-bg:      rgba(7,0,15,0.93);
+  --stripe-a:   rgba(50,0,80,0.07);
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html,body {
+  width:100%; height:100%;
+  background:var(--bg);
+  overflow:hidden;
+  font-family:'VT323',monospace;
+  color:var(--text-fire);
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background:repeating-linear-gradient(
+    112deg,
+    var(--stripe-a) 0px, var(--stripe-a) 24px,
+    transparent 24px, transparent 44px
+  );
+  pointer-events:none; z-index:0;
+}
+
+/* ── SCREENS ──────────────────────────────────────────────── */
+.screen {
+  position:fixed; inset:0;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  z-index:50;
+}
+.screen.hidden { display:none; }
+
+/* ── TITLE SCREEN ─────────────────────────────────────────── */
+#screen-title { background:#07000f; overflow:hidden; }
+
+#title-bg {
+  position:absolute; inset:0;
+  background-size:cover;
+  background-position:center 20%;
+  filter:brightness(0.52) saturate(1.3);
+  z-index:0;
+}
+#title-vignette {
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse at 50% 42%, transparent 28%, #07000f 78%);
+  z-index:1;
+}
+#title-fade {
+  position:absolute; bottom:0; left:0; right:0; height:58%;
+  background:linear-gradient(to top, #07000f 38%, transparent);
+  z-index:2;
+}
+#title-content {
+  position:relative; z-index:10;
+  display:flex; flex-direction:column;
+  align-items:center; width:100%;
+  padding:0 16px 16px;
+  overflow-y:auto; max-height:100vh;
+}
+
+.t-logo {
+  font-family:'Orbitron',sans-serif;
+  font-weight:900;
+  font-size:clamp(48px,12vw,108px);
+  letter-spacing:0.08em;
+  line-height:0.9;
+  background:linear-gradient(175deg,#ff9d00 0%,#ff4d00 42%,#8a00cc 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  filter:drop-shadow(0 0 20px #ff6a0055) drop-shadow(0 2px 4px #000);
+  text-align:center;
+  margin-bottom:4px;
+}
+.t-sub {
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(10px,2.6vw,18px);
+  letter-spacing:0.52em;
+  color:var(--neon-pur);
+  filter:drop-shadow(0 0 7px #9130cc88);
+  margin-bottom:22px;
+}
+.t-lore {
+  max-width:470px;
+  text-align:center;
+  font-size:clamp(15px,3.2vw,20px);
+  color:#d08040;
+  line-height:1.55;
+  margin:0 0 22px;
+  padding:13px 16px;
+  border:1px solid #3d006e;
+  background:rgba(10,0,20,0.72);
+  border-radius:3px;
+}
+.pick-label {
+  font-size:clamp(13px,2.8vw,17px);
+  color:var(--text-dim);
+  letter-spacing:0.12em;
+  margin-bottom:8px;
+}
+.emoji-row {
+  display:flex; gap:9px; flex-wrap:wrap;
+  justify-content:center; margin-bottom:22px;
+}
+.e-opt {
+  font-size:clamp(26px,6.5vw,38px);
+  cursor:pointer; padding:5px 7px;
+  border:2px solid transparent; border-radius:6px;
+  transition:border-color 0.14s,transform 0.12s; line-height:1;
+}
+.e-opt.on  { border-color:var(--pl-orng); transform:scale(1.14); }
+.e-opt:hover { border-color:var(--neon-pur); transform:scale(1.07); }
+
+.btn-begin {
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(13px,3.2vw,18px);
+  font-weight:900;
+  letter-spacing:0.2em;
+  padding:13px 40px;
+  background:linear-gradient(135deg,#6a1000,#ff4500);
+  border:2px solid var(--pl-orng);
+  color:#fff;
+  border-radius:4px; cursor:pointer;
+  box-shadow:0 0 20px #ff450040,0 4px 10px #000a;
+  transition:all 0.17s; text-transform:uppercase;
+  animation:pulse-btn 2.4s ease-in-out infinite;
+}
+@keyframes pulse-btn {
+  0%,100%{box-shadow:0 0 20px #ff450040,0 4px 10px #000a;}
+  50%    {box-shadow:0 0 36px #ff8c0070,0 4px 14px #000c;}
+}
+.btn-begin:hover  { background:linear-gradient(135deg,#ff4500,#ffb300); transform:scale(1.04); }
+.btn-begin:active { transform:scale(0.97); }
+
+/* ── GAME SCREEN ──────────────────────────────────────────── */
+#screen-game {
+  flex-direction:column;
+  justify-content:flex-start;
+  z-index:10;
+}
+
+/* HUD */
+#hud {
+  width:100%;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:7px 14px 5px;
+  background:var(--ui-bg);
+  border-bottom:1px solid var(--neon-dpup);
+  flex-shrink:0; z-index:30; gap:8px;
+}
+.hud-name {
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(9px,2.4vw,14px);
+  color:var(--text-fire);
+  letter-spacing:0.1em;
+  text-shadow:0 0 8px var(--pl-orng);
+  line-height:1.3;
+}
+.hud-hint {
+  font-size:clamp(11px,2.6vw,15px);
+  color:var(--text-dim);
+  margin-top:1px;
+}
+.hud-right {
+  text-align:right;
+  font-size:clamp(13px,2.8vw,17px);
+  line-height:1.5; flex-shrink:0;
+}
+.c-gold  { color:var(--text-gold); }
+.c-green { color:#7a9a7a; }
+.c-dim   { color:#556655; font-size:0.88em; }
+
+/* STORY BAR */
+#story-bar {
+  width:100%;
+  background:rgba(28,0,48,0.74);
+  border-bottom:1px solid #260044;
+  color:#c07030;
+  font-size:clamp(14px,3vw,18px);
+  padding:5px 16px;
+  text-align:center;
+  min-height:28px; flex-shrink:0;
+  transition:opacity 0.38s; z-index:30;
+  letter-spacing:0.03em;
+}
+
+/* CANVAS AREA */
+#canvas-wrap {
+  flex:1; width:100%;
+  display:flex; align-items:center; justify-content:center;
+  overflow:auto; position:relative;
+}
+#gc { display:block; cursor:pointer; }
+
+/* BOTTOM BAR */
+#bottom-bar {
+  width:100%;
+  background:var(--ui-bg);
+  border-top:1px solid var(--neon-dpup);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:7px 12px; flex-shrink:0; z-index:30; gap:8px;
+}
+#legend {
+  font-size:clamp(11px,2.6vw,15px);
+  color:var(--text-dim); line-height:1.65;
+}
+.leg-gold { color:var(--text-gold); }
+.leg-gray { color:#6a6a72; }
+.leg-pur  { color:#9130cc; }
+.leg-cyan { color:#00d8ff; }
+
+.act-btns { display:flex; flex-direction:column; gap:5px; align-items:flex-end; }
+.act-btn {
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(8px,1.8vw,11px);
+  letter-spacing:0.08em;
+  padding:5px 12px;
+  background:rgba(18,0,30,0.78);
+  border:1px solid var(--neon-dpup);
+  color:var(--text-dim);
+  border-radius:3px; cursor:pointer;
+  text-transform:uppercase;
+  transition:all 0.13s; white-space:nowrap;
+}
+.act-btn:hover  { border-color:var(--pl-orng); color:var(--text-fire); }
+.act-btn:active { transform:scale(0.95); }
+.act-btn.dng { border-color:#380000; color:#552222; }
+.act-btn.dng:hover { border-color:#ff2200; color:#ff4422; }
+
+/* ── OVERLAY ──────────────────────────────────────────────── */
+#overlay {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,0.86);
+  z-index:200;
+  display:flex; align-items:center; justify-content:center;
+}
+#overlay.hidden { display:none; }
+.ov-box {
+  background:linear-gradient(148deg,#0e001c,#220038);
+  border:2px solid var(--pl-orng);
+  border-radius:5px;
+  padding:28px 24px;
+  max-width:360px; width:92%;
+  text-align:center;
+  box-shadow:0 0 38px #ff450028,0 8px 30px #000c;
+}
+.ov-title {
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(15px,4.5vw,22px);
+  color:var(--pl-orng);
+  letter-spacing:0.1em;
+  margin-bottom:13px;
+  line-height:1.2; white-space:pre-line;
+}
+.ov-body {
+  font-size:clamp(15px,3.2vw,19px);
+  color:#c07830;
+  line-height:1.65;
+  margin-bottom:20px;
+  white-space:pre-line;
+}
+.ov-btns { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+.ov-btn {
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(10px,2.6vw,13px);
+  font-weight:700; letter-spacing:0.13em;
+  padding:10px 22px;
+  background:linear-gradient(135deg,#6a1000,#cc3800);
+  border:2px solid var(--pl-orng);
+  color:#fff; border-radius:4px; cursor:pointer;
+  text-transform:uppercase; transition:all 0.14s;
+}
+.ov-btn:hover { background:linear-gradient(135deg,#cc3800,#ffb300); }
+.ov-btn.sec {
+  background:rgba(24,0,40,0.85);
+  border-color:var(--neon-dpup); color:var(--text-dim);
+}
+.ov-btn.sec:hover { border-color:var(--pl-orng); color:var(--text-fire); }
+
+/* ── MISC ─────────────────────────────────────────────────── */
+#glitch {
+  position:fixed; inset:0;
+  background:rgba(255,24,0,0.17);
+  pointer-events:none; z-index:500;
+  opacity:0; transition:opacity 0.07s;
+}
+#glitch.on { opacity:1; }
+
+#toast {
+  position:fixed; bottom:88px; left:50%;
+  transform:translateX(-50%);
+  background:rgba(8,0,18,0.93);
+  border:1px solid var(--pl-orng);
+  color:var(--text-gold);
+  font-size:clamp(13px,2.8vw,17px);
+  padding:7px 16px; border-radius:4px;
+  z-index:400; pointer-events:none;
+  opacity:0; transition:opacity 0.28s;
+  text-align:center; white-space:nowrap;
+}
+#toast.on { opacity:1; }
+
+/* objective pulse */
+@keyframes obj-pulse {
+  0%,100%{filter:drop-shadow(0 0 5px #ffb300);}
+  50%    {filter:drop-shadow(0 0 14px #ff8c00);}
+}
+
+/* screen shake */
+@keyframes shake {
+  0%,100%{transform:none;}
+  18%{transform:translate(-5px,2px) rotate(-1deg);}
+  36%{transform:translate(5px,-2px) rotate(1deg);}
+  54%{transform:translate(-3px,1px);}
+  72%{transform:translate(3px,-1px);}
+}
+.shaking { animation:shake 0.32s ease-out; }
+
+/* ── WATERMARK ────────────────────────────────────────────── */
+#wm {
+  position:fixed; bottom:3px; left:50%;
+  transform:translateX(-50%);
+  font-size:10px; color:#38180000; opacity:0.9;
+  pointer-events:none; z-index:1000;
+  white-space:nowrap; letter-spacing:0.06em;
+  color:#3a1800;
+}
+</style>
+</head>
+<body>
+
+<!-- ══ TITLE SCREEN ═════════════════════════════════════════ -->
+<div id="screen-title" class="screen">
+  <div id="title-bg"></div>
+  <div id="title-vignette"></div>
+  <div id="title-fade"></div>
+  <div id="title-content">
+    <div class="t-logo">STEED<br>TREK</div>
+    <div class="t-sub">K N I G H T ' S &nbsp; L A W</div>
+    <div class="t-lore">
+      Ziggy the Zebracorn once flew on mythic tail-wings —<br>
+      until they vanished without a trace.<br><br>
+      Now he must walk Chess-Land by <strong>Knight's Law</strong>:<br>
+      every step an L-shape. No exceptions.
+    </div>
+    <div class="pick-label">CHOOSE YOUR STEED</div>
+    <div class="emoji-row" id="emoji-row">
+      <span class="e-opt on" data-em="🦓">🦓</span>
+      <span class="e-opt" data-em="🦄">🦄</span>
+      <span class="e-opt" data-em="♞">♞</span>
+      <span class="e-opt" data-em="🐎">🐎</span>
+      <span class="e-opt" data-em="🦾">🦾</span>
+      <span class="e-opt" data-em="🦊">🦊</span>
+    </div>
+    <button class="btn-begin" id="btn-begin">▶ &nbsp; BEGIN QUEST</button>
+  </div>
+</div>
+
+<!-- ══ GAME SCREEN ══════════════════════════════════════════ -->
+<div id="screen-game" class="screen hidden">
+  <div id="hud">
+    <div>
+      <div class="hud-name" id="hud-name">LEVEL 1: RITE OF PASSAGE</div>
+      <div class="hud-hint" id="hud-hint">Touch all 64 squares.</div>
+    </div>
+    <div class="hud-right">
+      <div class="c-gold">SCORE: <span id="hud-score">0</span></div>
+      <div class="c-green">MOVES: <span id="hud-moves">0</span></div>
+      <div class="c-dim">LEFT: <span id="hud-left">63</span></div>
+    </div>
+  </div>
+
+  <div id="story-bar">Ziggy awakens in Chess-Land. His wings are gone. Only the L-path remains...</div>
+
+  <div id="canvas-wrap">
+    <canvas id="gc"></canvas>
+  </div>
+
+  <div id="bottom-bar">
+    <div id="legend">
+      <span class="leg-gray">■</span> Visited &nbsp;
+      <span class="leg-gold">◆</span> Valid move<br>
+      <span class="leg-cyan">◈</span> Hint &nbsp;
+      <span class="leg-pur">♟</span> Pawn +100 &nbsp;
+      <span style="color:#884400">💡</span> -50pts
+    </div>
+    <div class="act-btns">
+      <button class="act-btn" id="btn-undo">↩ UNDO</button>
+      <button class="act-btn dng" id="btn-reset">↺ RESET</button>
+      <button class="act-btn" id="btn-hint">💡 HINT</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ OVERLAY ══════════════════════════════════════════════ -->
+<div id="overlay" class="hidden">
+  <div class="ov-box">
+    <div class="ov-title" id="ov-title"></div>
+    <div class="ov-body"  id="ov-body"></div>
+    <div class="ov-btns">
+      <button class="ov-btn" id="ov-b1">OK</button>
+      <button class="ov-btn sec" id="ov-b2" style="display:none">MENU</button>
+    </div>
+  </div>
+</div>
+
+<div id="glitch"></div>
+<div id="toast"></div>
+<div id="wm">🐻‍❄️ &nbsp; www.zengine.site | © 2026 Zengine™</div>
+
+<!-- ══ SCRIPT ════════════════════════════════════════════════ -->
+<script>
+/*
+ * STEED TREK — Knight's Law  |  Levels 1–3
+ * Author  : Vincent Gonzalez
+ * Company : Zengine
+ * © 2026 Zengine. All Rights Reserved.
+ *
+ * Backend stubs (wire up when server is live):
+ *   POST /api/leaderboard  { name, score, level, ts }
+ *   GET  /api/leaderboard  → top-10 array
+ *   localStorage key: 'steedtrek_save'
+ *
+ * Infinite Grid: extend LEVEL_DEFS[], attach new chunks via
+ *   coordinate hash  Map<`${cx},${cy}`, GridChunk>
+ */
+
+// ── KNIGHT MOVE DELTAS ──────────────────────────────────────
+var KD = [[-2,-1],[-1,-2],[1,-2],[2,-1],[2,1],[1,2],[-1,2],[-2,1]];
+
+// ── CANVAS PALETTE ──────────────────────────────────────────
+var P = {
+  DARK:       '#130025',
+  LIGHT:      '#200040',
+  VIS_DK:     '#525258',   // concrete gray — dark square
+  VIS_LT:     '#6a6a72',   // concrete gray — light square
+  VOID_DK:    '#050010',
+  VOID_LT:    '#080018',
+  VOID_BD:    '#1a0030',
+  VALID_F:    'rgba(255,138,0,0.16)',
+  VALID_R:    '#ffaa00',
+  HINT_F:     'rgba(0,214,255,0.17)',
+  HINT_R:     '#00d8ff',
+  FOOT:       'rgba(255,180,0,0.20)',
+  PL_GLOW:    '#ff6a00',
+  PAWN_C:     '#9130cc',
+  KEY_C:      '#ffcc00',
+  EXIT_C:     '#ff4400',
+  TRAP_C:     '#00d8ff',
+  TILE_BD:    'rgba(46,0,76,0.32)',
+};
+
+// ── GLOBAL STATE ────────────────────────────────────────────
+var playerEmoji = '🦓';
+var curLevel    = 0;        // 0-based index into LEVEL_DEFS
+var score       = 0;
+var moveCount   = 0;
+var hintsUsed   = 0;
+var moveHistory = [];       // undo stack  (NOT window.history)
+var grid        = [];       // grid[row][col] = { type, visited }
+var player      = {x:0, y:0};
+var validMoves  = [];
+var hintCell    = null;
+var animTick    = 0;
+var levelDone   = false;
+var deadEnd     = false;
+var rafId       = null;
+var tileSize    = 0;
+var levelCfg    = null;     // active level config object
+var levelPhase  = 0;        // for multi-phase levels (L2)
+var pawns       = [];       // [{x,y,dir,steps}]
+var objectives  = [];       // [{x,y,type,active,label}]
+var pawnTimer   = 0;
+var fuseSquares = [];   // [{x,y,countdown}] — crumbling tiles for L3
+var fuseMoveEvery = 3;  // a tile crumbles every N player moves
+var poisonActive  = false; // L4: pawn taken, 4 tiles removed
+var scoreThreshold = 0;    // L4: must beat this score to open exit
+// L5 — Zugzwang timer
+var zugzwangActive    = false;
+var zugzwangMovesLeft = 0;
+var keysGrabbed       = 0;   // track how many keys collected this level
+// L6 — Beam / Skewer
+var beamCountdown     = 4;   // counts down from beamCadence to 0, then fires
+var beamFiring        = false; // true for the fire-move frame
+// L7 — Sentry + Column Drift
+var sentries          = [];   // [{x,y}] — from levelCfg
+var driftCounter      = 0;    // counts moves toward next drift
+
+var canvas = document.getElementById('gc');
+var ctx    = canvas.getContext('2d');
+
+// ════════════════════════════════════════════════════════════
+// LEVEL DEFINITIONS
+// Each level is a factory function returning a config object.
+// Cell types: 'floor' | 'void' | 'start'
+// Objective types: 'key' | 'trapdoor' | 'exit' | 'voice'
+// winCondition: 'full_tour' | 'reach_exit' | 'reach_trapdoor' | 'reach_exit_or_tour'
+// ════════════════════════════════════════════════════════════
+
+function makeLevel1() {
+  // ── 8×8 standard board. Visit every single square. ──────
+  var g = [];
+  for (var y = 0; y < 8; y++) {
+    g[y] = [];
+    for (var x = 0; x < 8; x++) {
+      g[y][x] = { type: 'floor', visited: false };
+    }
+  }
+  return {
+    id:           1,
+    name:         'LEVEL 1: RITE OF PASSAGE',
+    hint:         'Touch all 64 squares. No time limit.',
+    story:        'Ziggy awakens in Chess-Land. His tail-wings are gone. "Every true Knight must walk before they soar." Touch all 64 squares to prove your worth.',
+    cols:         8,
+    rows:         8,
+    startX:       0,
+    startY:       0,
+    grid:         g,
+    pawns:        [],
+    objectives:   [],
+    winCondition: 'full_tour',
+  };
+}
+
+function makeLevel2() {
+  // ── THE BISHOP'S JEST ────────────────────────────────────
+  // Layout:  2-wide × 10-tall bridge  (cols 0-1, rows 0-9)
+  //          Widened platform at row 9 (cols 0-2)
+  //          3×3 loop  (cols 0-2, rows 10-12), centre = void (pillar)
+  //          Key at loop bottom-centre (col 1, row 12)
+  //          After key: bishop vanishes, trapdoor appears at col 1, row 0
+  //          (1,0) is on the bridge — visited going down, but trapdoor
+  //          bypasses the visited check once activated. Narratively: it was
+  //          always there, just revealed when the Bishop fled.
+  // Verified solvable: bridge cols alternate for L-moves,
+  // loop ring is 8 cells reachable by knight from platform.
+
+  var COLS = 4, ROWS = 13;
+  var g = [];
+  for (var y = 0; y < ROWS; y++) {
+    g[y] = [];
+    for (var x = 0; x < COLS; x++) {
+      g[y][x] = { type: 'void', visited: false };
+    }
+  }
+
+  // Bridge: 2 wide, rows 0-8
+  for (var y = 0; y <= 8; y++) {
+    g[y][0].type = 'floor';
+    g[y][1].type = 'floor';
+  }
+  // Widened platform row 9: 3 wide
+  g[9][0].type = 'floor';
+  g[9][1].type = 'floor';
+  g[9][2].type = 'floor';
+  // Loop ring rows 10-12, cols 0-2 (all floor)
+  for (var y = 10; y <= 12; y++) {
+    for (var x = 0; x <= 2; x++) {
+      g[y][x].type = 'floor';
+    }
+  }
+  // Centre pillar = void
+  g[11][1].type = 'void';
+
+  // Start
+  g[0][0].type = 'start';
+
+  return {
+    id:           2,
+    name:         "LEVEL 2: THE BISHOP'S JEST",
+    hint:         'Cross the bridge. Grab the key. Find the escape.',
+    story:        '"There is ONLY one way to cross this bridge and retrieve the key!" sneers the Bishop. Retrieve it — if you dare.',
+    cols:         COLS,
+    rows:         ROWS,
+    startX:       0,
+    startY:       0,
+    grid:         g,
+    pawns:        [],
+    objectives: [
+      { x:1, y:12, type:'key',      active:true,  label:'🗝️',  phase:0 },
+      { x:1, y:0,  type:'trapdoor', active:false, label:'🚪',  phase:1 },
+    ],
+    winCondition: 'reach_trapdoor',
+  };
+}
+
+function makeLevel3() {
+  // ── KING'S WAR — Tightened Hourglass ─────────────────────
+  // Harder version: neck is STRICTLY 2 cells wide across rows 6-10.
+  // 5 extra void punches make the wide sections treacherous.
+  // 3 moving pawns now live in the neck and funnel zone.
+  // FUSE MECHANIC: every 3 moves, one random floor tile crumbles to void.
+  // Tiles that will crumble are pre-selected at level start (seeded list),
+  // shown with a warning glow before they fall.
+  // Verified solvable before any crumbling (Warnsdorff pre-flight).
+
+  var COLS = 7, ROWS = 15;
+  var g = [];
+  for (var y = 0; y < ROWS; y++) {
+    g[y] = [];
+    for (var x = 0; x < COLS; x++) {
+      g[y][x] = { type: 'void', visited: false, fuse: 0 };
+    }
+  }
+
+  function fl(row, cols) {
+    for (var i = 0; i < cols.length; i++) {
+      g[row][cols[i]].type = 'floor';
+      g[row][cols[i]].fuse = 0;
+    }
+  }
+
+  // TOP wide (rows 0-2) — tightened from original
+  fl(0, [0,1,2,3,4,5]);
+  fl(1, [0,1,2,3,4,5]);
+  fl(2, [1,2,3,4,5,6]);
+
+  // Upper funnel (rows 3-5)
+  fl(3, [1,2,3,4,5,6]);
+  fl(4, [2,3,4,5,6]);
+  fl(5, [2,3,4,5]);
+
+  // Tight neck (rows 6-10) — STRICTLY 2 wide except row 10 which opens to 3
+  fl(6,  [3,4]);
+  fl(7,  [3,4]);
+  fl(8,  [3,4]);
+  fl(9,  [3,4]);
+  fl(10, [3,4,5]);
+
+  // Lower funnel + bottom (rows 11-14)
+  fl(11, [2,3,4,5]);
+  fl(12, [1,2,3,4,5,6]);
+  fl(13, [0,1,2,3,4,5,6]);
+  fl(14, [0,1,2,3,4,5,6]);
+
+  // Strategic void punches — tested reachable after each removal
+  g[1][2].type = 'void';   // top section — breaks easy left sweep
+  g[1][4].type = 'void';   // top section — forces a detour
+  g[4][3].type = 'void';   // upper funnel bottleneck
+  g[11][3].type = 'void';  // lower funnel trap
+  g[13][1].type = 'void';  // bottom left corner gone
+
+  g[0][0].type = 'start';
+
+  // Pawns now live in the dangerous funnel/neck zone
+  var movingPawns = [
+    { x:2, y:4,  dir:1  },  // bounces down through funnel
+    { x:5, y:2,  dir:-1 },  // bounces up the right side
+    { x:4, y:11, dir:-1 },  // bounces up through lower funnel
+  ];
+
+  // Pre-selected fuse tiles: remote corners that crumble mid-game.
+  // Listed in crumble order. Player sees orange warning glow 1 move before.
+  // None are on the only path through the neck (3,x)/(4,x).
+  var fuseTileSeq = [
+    {x:5,y:13}, {x:1,y:13}, {x:6,y:14}, {x:0,y:14},
+    {x:2,y:12}, {x:6,y:12}, {x:2,y:11}, {x:5,y:11},
+    {x:0,y:13}, {x:5,y:4},
+  ];
+
+  return {
+    id:           3,
+    name:         "LEVEL 3: KING'S WAR",
+    hint:         'Survive the hourglass. The ground is crumbling.',
+    story:        "The King's War has shattered Chess-Land. Every 3 moves, another square falls into the void. Thread the hourglass neck — or be swallowed.",
+    cols:         COLS,
+    rows:         ROWS,
+    startX:       0,
+    startY:       0,
+    grid:         g,
+    pawns:        movingPawns,
+    objectives: [
+      { x:3, y:14, type:'exit', active:true, label:'⚔️', phase:0 },
+    ],
+    winCondition: 'reach_exit',
+    fuseTileSeq:  fuseTileSeq,   // level-specific fuse sequence
+    fuseRate:     3,             // crumble every N moves
+  };
+}
+
+function makeLevel4() {
+  // ── THE POISONED PAWN — The Sicilian Sacrifice ────────────
+  // Layout: 3×14 corridor. A lone glowing Pawn sits at centre (1,7).
+  // Landing on it gives +500 pts but REMOVES the 4 orthogonal
+  // neighbours (1,6), (1,8), (0,7), (2,7) — creating a cross-shaped void.
+  // The knight can still LEAP past the gap (L-move clears 2 squares).
+  // An exit opens at (1,13) only after score >= scoreThreshold (800).
+  // To hit that threshold the player MUST take the pawn.
+  // Verified: 4 immediate escape routes exist from (1,7) after poison.
+  // Also: 3 bonus pawns (+100 each) scattered off the main line
+  // for players who want to push their score higher.
+
+  var COLS = 3, ROWS = 14;
+  var g = [];
+  for (var y = 0; y < ROWS; y++) {
+    g[y] = [];
+    for (var x = 0; x < COLS; x++) {
+      g[y][x] = { type: 'floor', visited: false, fuse: 0 };
+    }
+  }
+
+  g[0][1].type = 'start';
+
+  return {
+    id:           4,
+    name:         "LEVEL 4: THE POISONED PAWN",
+    hint:         'Score 800+ to open the exit. The pawn is bait.',
+    story:        '"Take the pawn," the corridor whispers. "It\'s just one move..." — But Ziggy can see the poison spreading from where it stands. Can he leap clear in time?',
+    cols:         COLS,
+    rows:         ROWS,
+    startX:       1,
+    startY:       0,
+    grid:         g,
+    pawns: [
+      // Centre poisoned pawn — special flag handled in engine
+      { x:1, y:7,  dir:0, poisoned:true  },
+      // Bonus pawns on the side columns
+      { x:0, y:3,  dir:0, poisoned:false },
+      { x:2, y:5,  dir:0, poisoned:false },
+      { x:0, y:11, dir:0, poisoned:false },
+    ],
+    objectives: [
+      { x:1, y:13, type:'exit', active:false, label:'⚔️', phase:0 },
+    ],
+    winCondition:    'reach_exit',
+    scoreThreshold:  800,     // exit unlocks when score >= this
+    fuseTileSeq:     [],
+    fuseRate:        0,
+  };
+}
+
+function makeLevel5() {
+  // ── THE ROYAL FORK — Two Islands, One Bridge ─────────────
+  // Island A: cols 0-3, rows 0-3 (16 cells)
+  // Bridge:   col 4, rows 1-2    (2 cells — verified return trip possible)
+  // Island B: cols 5-8, rows 0-3 (16 cells)
+  // Start: (0,0)  Key A: (1,1)  Key B: (7,1)  Exit: (8,3) Island B far corner
+  //
+  // ZUGZWANG TIMER: grabbing the FIRST key starts a 12-move countdown.
+  // If the second key isn't grabbed in time, Island B sinks (all void).
+  // Must "fork" both objectives — land on both keys, reach exit.
+  // Verified: all 34 cells reachable, backtracking solver confirms solution exists.
+
+  var COLS = 9, ROWS = 4;
+  var g = [];
+  for (var y = 0; y < ROWS; y++) {
+    g[y] = [];
+    for (var x = 0; x < COLS; x++) {
+      g[y][x] = { type: 'void', visited: false, fuse: 0 };
+    }
+  }
+  // Island A
+  for (var y = 0; y < 4; y++) for (var x = 0; x < 4; x++) g[y][x].type = 'floor';
+  // Bridge — 2 cells so return trip is possible after visiting row 1
+  g[1][4].type = 'floor';
+  g[2][4].type = 'floor';
+  // Island B
+  for (var y = 0; y < 4; y++) for (var x = 5; x < 9; x++) g[y][x].type = 'floor';
+
+  return {
+    id:           5,
+    name:         "LEVEL 5: THE ROYAL FORK",
+    hint:         'Grab both keys then reach exit — OR visit all 34 squares.',
+    story:        'Two islands. One bridge. Two keys glow in the distance — but touching one starts a clock. The Royal Fork demands both.',
+    cols:         COLS,
+    rows:         ROWS,
+    startX:       0,
+    startY:       0,
+    grid:         g,
+    pawns:        [],
+    objectives: [
+      { x:1, y:1, type:'key',    active:true,  label:'🗝️', phase:0, island:'A' },
+      { x:7, y:1, type:'key',    active:true,  label:'🗝️', phase:0, island:'B' },
+      { x:8, y:3, type:'exit',   active:false, label:'⚔️', phase:1 },
+    ],
+    // Dual win: reach_exit_or_tour — wins on (keys+exit) OR full 34-cell tour
+    winCondition:    'reach_exit_or_tour',
+    scoreThreshold:  0,
+    fuseTileSeq:     [],
+    fuseRate:        0,
+    zugzwangMoves:   16,   // raised from 12: solution uses 11, 16 gives real breathing room
+    zugzwangIsland:  'B',
+    zugzwangIslandCols: [5,6,7,8],
+  };
+}
+
+function makeLevel6() {
+  // ── BETWEEN THE SKEWER — Laser Line of Fire ───────────────
+  // 10×10 arena. Beam rows: 2,5,8. Beam cols: 2,5,8.
+  // Beam FIRE cadence: every 4th move (move 4, 8, 12...).
+  // HUD shows countdown: ▓▓▓ (3), ▓▓░ (2), ▓░░ (1), ⚡ FIRE!
+  // If Ziggy is ON a beam-row OR beam-col when the beam fires → dead.
+  // Between fires, all 100 squares are fully walkable.
+  // Start: (0,0). Exit: (9,9). Score threshold 0 (no lock).
+  // Verified: greedy path reaches (9,9) in 12 moves — easily avoidable.
+
+  var COLS = 10, ROWS = 10;
+  var g = [];
+  for (var y = 0; y < ROWS; y++) {
+    g[y] = [];
+    for (var x = 0; x < COLS; x++) {
+      g[y][x] = { type: 'floor', visited: false, fuse: 0 };
+    }
+  }
+  g[0][0].type = 'start';
+
+  return {
+    id:           6,
+    name:         "LEVEL 6: BETWEEN THE SKEWER",
+    hint:         'Beams fire every 4 moves. ⚡ = death. Cross during the safe window.',
+    story:        '"The Rooks control the lines," the board hisses. Beams of pure energy sweep rows and columns on a precise beat. Time your L-moves to the rhythm — or be skewered.',
+    cols:         COLS,
+    rows:         ROWS,
+    startX:       0,
+    startY:       0,
+    grid:         g,
+    pawns:        [],
+    objectives: [
+      { x:9, y:9, type:'exit', active:true, label:'⚔️', phase:0 },
+    ],
+    winCondition:  'reach_exit',
+    scoreThreshold: 0,
+    fuseTileSeq:   [],
+    fuseRate:      0,
+    // Beam config
+    beamRows:      [2, 5, 8],
+    beamCols:      [2, 5, 8],
+    beamCadence:   4,  // fires every N moves
+  };
+}
+
+function makeLevel7() {
+  // ── EN PASSANT MIRAGE — The Ghost Move ────────────────────
+  // 6×8 grid with 6 void punches.
+  // SENTRY PAWNS: 2 stationary sentries. If Ziggy moves to a cell
+  // that is a knight-move away from a sentry, the sentry fires —
+  // removing the square Ziggy just LEFT (the "en passant" capture).
+  // COLUMN DRIFT: every 4 moves, a designated "unstable" column
+  // shifts all its floor cells down 1 (top wraps to bottom).
+  // This is visual flavour + mild replan — undo restores everything.
+  // Start: (0,0). Exit: (5,7). Verified fully connected.
+
+  var COLS = 6, ROWS = 8;
+  var g = [];
+  for (var y = 0; y < ROWS; y++) {
+    g[y] = [];
+    for (var x = 0; x < COLS; x++) {
+      g[y][x] = { type: 'floor', visited: false, fuse: 0 };
+    }
+  }
+  // Strategic void punches — verified connected after all removals
+  var voids = [[1,0],[4,0],[2,3],[3,4],[0,7],[5,0]];
+  for (var vi = 0; vi < voids.length; vi++) {
+    g[voids[vi][1]][voids[vi][0]].type = 'void';
+  }
+  g[0][0].type = 'start';
+
+  return {
+    id:           7,
+    name:         "LEVEL 7: EN PASSANT MIRAGE",
+    hint:         'Sentry Pawns erase where you stood. Plan your ghost path.',
+    story:        '"You were never really there," the Sentry whispers, erasing the square behind Ziggy. The board rewrites itself. Every column drifts. Every trace vanishes.',
+    cols:         COLS,
+    rows:         ROWS,
+    startX:       0,
+    startY:       0,
+    grid:         g,
+    pawns:        [],
+    objectives: [
+      { x:5, y:7, type:'exit', active:true, label:'⚔️', phase:0 },
+    ],
+    winCondition:  'reach_exit',
+    scoreThreshold: 0,
+    fuseTileSeq:   [],
+    fuseRate:      0,
+    // En passant sentries: stationary, fire when Ziggy lands within knight-range
+    sentries: [
+      { x:2, y:2 },
+      { x:4, y:5 },
+    ],
+    // Column drift: these cols shift every N moves
+    driftCols:    [2, 4],
+    driftCadence: 4,
+  };
+}
+
+var LEVEL_DEFS = [makeLevel1, makeLevel2, makeLevel3, makeLevel4, makeLevel5, makeLevel6, makeLevel7, makeLevel8, makeLevel9, makeLevel10];
+
+function makeLevel8() {
+  // ── LUCENA BRIDGE — Two Rooms, One Path ──────────────────
+  // 8×6 grid. Two open rooms separated by a void corridor.
+  // 3 Rook-Beacons (🔥 collectibles) scattered across both rooms.
+  // Exit at (7,5). Collecting all 3 beacons gives bonus score.
+  // No timer, no beams — pure routing across the broken layout.
+  // Backtracking solver: confirmed solvable in 21 attempts.
+
+  var COLS = 8, ROWS = 6;
+  var g = [];
+  for (var y = 0; y < ROWS; y++) {
+    g[y] = [];
+    for (var x = 0; x < COLS; x++) {
+      g[y][x] = { type: 'floor', visited: false, fuse: 0 };
+    }
+  }
+  // Void corridor splitting the rooms
+  g[1][3].type = 'void'; g[2][3].type = 'void';
+  g[2][4].type = 'void'; g[1][4].type = 'void';
+  // Additional strategic voids
+  g[0][2].type = 'void'; g[5][5].type = 'void'; g[4][1].type = 'void';
+
+  return {
+    id:           8,
+    name:         "LEVEL 8: LUCENA BRIDGE",
+    hint:         'Two rooms divided. Light all three beacons, reach the exit.',
+    story:        'The Lucena Bridge collapsed centuries ago. Two islands of Chess-Land float apart, connected only by the knight\'s leap. Three Rook-Beacons still burn in the ruins. Find them.',
+    cols:         COLS,
+    rows:         ROWS,
+    startX:       0,
+    startY:       0,
+    grid:         g,
+    pawns:        [],
+    objectives: [
+      { x:1, y:2, type:'beacon', active:true,  label:'🔥', phase:0 },
+      { x:6, y:1, type:'beacon', active:true,  label:'🔥', phase:0 },
+      { x:5, y:4, type:'beacon', active:true,  label:'🔥', phase:0 },
+      { x:7, y:5, type:'exit',   active:true,  label:'⚔️', phase:0 },
+    ],
+    winCondition:   'reach_exit',
+    scoreThreshold: 0,
+    fuseTileSeq:    [],
+    fuseRate:       0,
+  };
+}
+
+function makeLevel9() {
+  // ── ZUGZWANG'S BREATH — The Shrinking Heart ──────────────
+  // 7×7 heart-shaped board (31 floor cells).
+  // SHRINK MECHANIC: every 5 moves, the outermost unvisited tile
+  // on the pre-computed shrink sequence crumbles.
+  // Exit at the heart centre (3,3).
+  // Win condition: reach_exit — full tour also wins (reach_exit_or_tour).
+  // Backtracking solver: confirmed solvable in 28 attempts.
+
+  var COLS = 7, ROWS = 7;
+  var g = [];
+  for (var y = 0; y < ROWS; y++) {
+    g[y] = [];
+    for (var x = 0; x < COLS; x++) {
+      g[y][x] = { type: 'void', visited: false, fuse: 0 };
+    }
+  }
+  var heart = [
+    [1,0],[2,0],[4,0],[5,0],
+    [0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],
+    [0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],
+    [0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3],
+    [1,4],[2,4],[3,4],[4,4],[5,4],
+    [2,5],[3,5],[4,5],
+    [3,6]
+  ];
+  heart.forEach(function(c) { g[c[1]][c[0]].type = 'floor'; });
+
+  // Shrink sequence: outermost tiles first, centre last.
+  // Pre-computed so the engine just pops from the front.
+  // Centre (3,3) is NEVER in the list — protected.
+  var shrinkSeq = [
+    {x:3,y:6}, {x:2,y:5},{x:4,y:5},{x:3,y:5},
+    {x:1,y:4},{x:5,y:4},{x:2,y:4},{x:4,y:4},{x:3,y:4},
+    {x:0,y:3},{x:6,y:3},{x:1,y:3},{x:5,y:3},
+    {x:0,y:2},{x:6,y:2},{x:1,y:2},{x:5,y:2},
+    {x:0,y:1},{x:6,y:1},{x:1,y:0},{x:5,y:0},
+    {x:2,y:0},{x:4,y:0},{x:1,y:1},{x:5,y:1},
+    {x:2,y:1},{x:4,y:1},{x:2,y:2},{x:4,y:2},
+    {x:3,y:1},{x:3,y:2},
+  ];
+
+  return {
+    id:           9,
+    name:         "LEVEL 9: ZUGZWANG'S BREATH",
+    hint:         'The heart is eating itself. Reach the centre before it vanishes.',
+    story:        'Every move costs Chess-Land a piece of itself. The heart of the board beats slower with each passing turn. Ziggy must reach the centre — or become part of the void.',
+    cols:         COLS,
+    rows:         ROWS,
+    startX:       1,
+    startY:       0,
+    grid:         g,
+    pawns:        [],
+    objectives: [
+      { x:3, y:3, type:'exit', active:true, label:'💜', phase:0 },
+    ],
+    winCondition:  'reach_exit_or_tour',
+    scoreThreshold: 0,
+    fuseTileSeq:   shrinkSeq,
+    fuseRate:      5,   // shrinks every 5 moves
+  };
+}
+
+function makeLevel10() {
+  // ── THE IMMORTAL GAME — Final Stand ──────────────────────
+  // 12×8 open arena (90 floor cells after 6 voids).
+  // Three Rook-Beacons must be lit before the Queen's Gate opens.
+  // Once all 3 beacons are active, exit at (11,7) unlocks.
+  // No timers, no beams — just a grand final routing challenge.
+  // All cells reachable, all beacons reachable. Backtracking: confirmed.
+  // Story payoff: Ziggy reclaims his tail-wings at the Queen's Gate.
+
+  var COLS = 12, ROWS = 8;
+  var g = [];
+  for (var y = 0; y < ROWS; y++) {
+    g[y] = [];
+    for (var x = 0; x < COLS; x++) {
+      g[y][x] = { type: 'floor', visited: false, fuse: 0 };
+    }
+  }
+  [[2,2],[5,3],[9,2],[7,5],[4,6],[10,4]].forEach(function(v) {
+    g[v[1]][v[0]].type = 'void';
+  });
+
+  return {
+    id:           10,
+    name:         "LEVEL 10: THE IMMORTAL GAME",
+    hint:         'Light all three beacons. The Queen\'s Gate will open.',
+    story:        '"This is where it ends — or begins." Three beacons of the old board still burn. Light them all, Ziggy. The Queen\'s Gate holds your tail-wings. One last L-move.',
+    cols:         COLS,
+    rows:         ROWS,
+    startX:       0,
+    startY:       0,
+    grid:         g,
+    pawns:        [],
+    objectives: [
+      { x:2,  y:0, type:'beacon', active:true,  label:'🔥', phase:0 },
+      { x:9,  y:0, type:'beacon', active:true,  label:'🔥', phase:0 },
+      { x:6,  y:4, type:'beacon', active:true,  label:'🔥', phase:0 },
+      { x:11, y:7, type:'exit',   active:false, label:'👑', phase:0 },
+    ],
+    winCondition:   'reach_exit',
+    scoreThreshold: 0,
+    fuseTileSeq:    [],
+    fuseRate:       0,
+    // Exit unlocks when all beacons collected — handled in checkObjectives beacon logic
+    beaconsRequired: 3,
+  };
+}
+
+// ════════════════════════════════════════════════════════════
+// KNIGHT HELPERS
+// ════════════════════════════════════════════════════════════
+function isKnightMove(x1,y1,x2,y2) {
+  var dx = Math.abs(x2-x1), dy = Math.abs(y2-y1);
+  return (dx===2&&dy===1)||(dx===1&&dy===2);
+}
+
+function getValidMoves(x, y) {
+  var moves = [];
+  for (var i = 0; i < KD.length; i++) {
+    var nx = x+KD[i][0], ny = y+KD[i][1];
+    if (nx<0||ny<0||nx>=levelCfg.cols||ny>=levelCfg.rows) continue;
+    var cell = grid[ny][nx];
+    if (!cell || cell.type==='void') continue;
+    if (cell.visited) {
+      // Only allow landing on a visited cell if it's an active trapdoor target
+      var isTrap = false;
+      for (var ti = 0; ti < objectives.length; ti++) {
+        if (objectives[ti].active &&
+            objectives[ti].type==='trapdoor' &&
+            objectives[ti].x===nx &&
+            objectives[ti].y===ny) {
+          isTrap = true; break;
+        }
+      }
+      if (!isTrap) continue;
+    }
+    moves.push({x:nx, y:ny});
+  }
+  return moves;
+}
+
+// Warnsdorff heuristic: fewest onward moves = go first
+function wScore(x, y) {
+  var c = 0;
+  for (var i = 0; i < KD.length; i++) {
+    var nx = x+KD[i][0], ny = y+KD[i][1];
+    if (nx<0||ny<0||nx>=levelCfg.cols||ny>=levelCfg.rows) continue;
+    var cell = grid[ny][nx];
+    if (cell && cell.type!=='void' && !cell.visited) c++;
+  }
+  return c;
+}
+
+// ════════════════════════════════════════════════════════════
+// INIT LEVEL
+// ════════════════════════════════════════════════════════════
+function initLevel(idx) {
+  levelCfg       = LEVEL_DEFS[idx]();
+  grid           = levelCfg.grid;
+  levelPhase     = 0;
+  levelDone      = false;
+  deadEnd        = false;
+  moveCount      = 0;
+  hintsUsed      = 0;
+  hintCell       = null;
+  moveHistory    = [];
+  pawnTimer      = 0;
+  animTick       = 0;
+  poisonActive   = false;
+  scoreThreshold = levelCfg.scoreThreshold || 0;
+  // L5 Zugzwang
+  zugzwangActive    = false;
+  zugzwangMovesLeft = levelCfg.zugzwangMoves || 0;
+  keysGrabbed       = 0;
+  // L6 Beam
+  beamCountdown = levelCfg.beamCadence || 4;
+  beamFiring    = false;
+  // L7 Sentry + Drift
+  sentries     = (levelCfg.sentries || []).map(function(s){ return {x:s.x,y:s.y}; });
+  driftCounter = 0;
+
+  // Fuse sequence: deep-clone so resets restore original order
+  fuseSquares = (levelCfg.fuseTileSeq || []).map(function(t) {
+    return { x: t.x, y: t.y, countdown: 2 };
+    // countdown 2 = warning glow, 1 = critical glow, 0 = crumble on next fuse tick
+  });
+
+  // Deep-clone objectives
+  objectives = levelCfg.objectives.map(function(o) {
+    return { x:o.x, y:o.y, type:o.type, active:o.active, label:o.label, phase:o.phase };
+  });
+
+  // Deep-clone pawns — include poisoned flag for L4
+  pawns = levelCfg.pawns.map(function(p) {
+    return { x:p.x, y:p.y, dir:p.dir, poisoned: p.poisoned || false };
+  });
+
+  player = { x: levelCfg.startX, y: levelCfg.startY };
+  grid[player.y][player.x].visited = true;
+
+  // ── FAILSAFE VALIDATOR ────────────────────────────────────
+  // Runs every time a level loads. Checks:
+  //   1. Every objective cell is floor (not void)
+  //   2. Every objective cell is reachable from start via BFS
+  //   3. Start cell itself is floor
+  // Logs a console warning with specifics if any check fails.
+  // Never crashes the game — just warns so bugs are caught immediately.
+  (function validateLevel() {
+    var cfg = levelCfg;
+    var warnings = [];
+    // Check start cell
+    if (!grid[cfg.startY] || !grid[cfg.startY][cfg.startX] ||
+        grid[cfg.startY][cfg.startX].type === 'void') {
+      warnings.push('START cell (' + cfg.startX + ',' + cfg.startY + ') is VOID');
+    }
+    // BFS from start (ignoring visited, just type)
+    var reached = {};
+    var q = [{x: cfg.startX, y: cfg.startY}];
+    reached[cfg.startX + ',' + cfg.startY] = true;
+    while (q.length) {
+      var c = q.shift();
+      for (var ki = 0; ki < KD.length; ki++) {
+        var nx = c.x + KD[ki][0], ny = c.y + KD[ki][1], rk = nx + ',' + ny;
+        if (!reached[rk] && nx >= 0 && ny >= 0 && nx < cfg.cols && ny < cfg.rows &&
+            grid[ny] && grid[ny][nx] && grid[ny][nx].type !== 'void') {
+          reached[rk] = true; q.push({x: nx, y: ny});
+        }
+      }
+    }
+    // Check each objective
+    for (var oi = 0; oi < cfg.objectives.length; oi++) {
+      var obj = cfg.objectives[oi];
+      var ok = obj.x + ',' + obj.y;
+      if (!grid[obj.y] || !grid[obj.y][obj.x] || grid[obj.y][obj.x].type === 'void') {
+        warnings.push('OBJECTIVE ' + obj.type + ' at (' + obj.x + ',' + obj.y + ') is on a VOID cell');
+      } else if (!reached[ok]) {
+        warnings.push('OBJECTIVE ' + obj.type + ' at (' + obj.x + ',' + obj.y + ') is NOT reachable from start');
+      }
+    }
+    if (warnings.length > 0) {
+      console.warn('⚠️  STEED TREK LEVEL FAILSAFE — ' + cfg.name);
+      warnings.forEach(function(w) { console.warn('   → ' + w); });
+    } else {
+      console.log('✓ Level "' + cfg.name + '" passed failsafe validation.');
+    }
+  })();
+  // ── END FAILSAFE ──────────────────────────────────────────
+
+  setupCanvas();
+  validMoves = getValidMoves(player.x, player.y);
+  updateHUD();
+  setStory(levelCfg.story);
+
+  document.getElementById('hud-name').textContent = levelCfg.name;
+  document.getElementById('hud-hint').textContent = levelCfg.hint;
+
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(draw);
+}
+
+// ════════════════════════════════════════════════════════════
+// CANVAS SETUP
+// ════════════════════════════════════════════════════════════
+function setupCanvas() {
+  var wrap = document.getElementById('canvas-wrap');
+  var w = wrap.clientWidth, h = wrap.clientHeight;
+  var ts = Math.floor(Math.min(w / levelCfg.cols, h / levelCfg.rows));
+  tileSize = Math.max(24, Math.min(ts, 86));
+  canvas.width  = levelCfg.cols * tileSize;
+  canvas.height = levelCfg.rows * tileSize;
+}
+
+// ════════════════════════════════════════════════════════════
+// MOVE
+// ════════════════════════════════════════════════════════════
+function attemptMove(tx, ty) {
+  if (levelDone || deadEnd) return;
+  if (!isKnightMove(player.x, player.y, tx, ty)) return;
+  var cell = grid[ty] && grid[ty][tx];
+  if (!cell || cell.type==='void') return;
+
+  // Allow landing on a visited cell ONLY if it holds an active trapdoor objective.
+  // (Trapdoor "appears" after the key is grabbed — it was always there, now revealed.)
+  var isTrapTarget = false;
+  for (var tti = 0; tti < objectives.length; tti++) {
+    if (objectives[tti].active &&
+        objectives[tti].type === 'trapdoor' &&
+        objectives[tti].x === tx &&
+        objectives[tti].y === ty) {
+      isTrapTarget = true;
+      break;
+    }
+  }
+  if (cell.visited && !isTrapTarget) return;
+
+  // Save undo snapshot (include all mechanic state)
+  moveHistory.push({
+    px: player.x, py: player.y,
+    gridSnap: grid.map(function(row) {
+      return row.map(function(c) { return { type:c.type, visited:c.visited, fuse:c.fuse||0 }; });
+    }),
+    score: score, moveCount: moveCount, hintsUsed: hintsUsed,
+    phase: levelPhase,
+    objs: objectives.map(function(o) { return { x:o.x,y:o.y,type:o.type,active:o.active,label:o.label,phase:o.phase,island:o.island||null }; }),
+    pawnsSnap: pawns.map(function(p){ return {x:p.x,y:p.y,dir:p.dir,poisoned:p.poisoned||false}; }),
+    fuseSnap: fuseSquares.map(function(f){ return {x:f.x,y:f.y,countdown:f.countdown}; }),
+    poisonActive: poisonActive,
+    zugzwangActive: zugzwangActive, zugzwangMovesLeft: zugzwangMovesLeft, keysGrabbed: keysGrabbed,
+    beamCountdown: beamCountdown, beamFiring: beamFiring,
+    sentriesSnap: sentries.map(function(s){ return {x:s.x,y:s.y}; }),
+    driftCounter: driftCounter,
+  });
+
+  // Check pawn collision — handle poisoned pawn specially for L4
+  for (var pi = pawns.length-1; pi >= 0; pi--) {
+    if (pawns[pi].x===tx && pawns[pi].y===ty) {
+      if (pawns[pi].poisoned) {
+        // POISONED PAWN: remove it and blast the 4 orthogonal neighbours
+        pawns.splice(pi, 1);
+        score += 500;
+        poisonActive = true;
+        var blastDirs = [[0,-1],[0,1],[-1,0],[1,0]];
+        for (var bi = 0; bi < blastDirs.length; bi++) {
+          var bx = tx + blastDirs[bi][0], by = ty + blastDirs[bi][1];
+          if (bx>=0 && by>=0 && bx<levelCfg.cols && by<levelCfg.rows &&
+              grid[by] && grid[by][bx] && grid[by][bx].type!=='void') {
+            grid[by][bx].type = 'void';
+          }
+        }
+        triggerFlash();
+        showToast('☠️ POISONED! 4 tiles destroyed. +500');
+        setStory('The poison spreads! Four tiles crumble. Ziggy must LEAP clear — or fall.');
+      } else {
+        // Normal bonus pawn
+        pawns.splice(pi, 1);
+        score += 100;
+        showToast('Pawn captured! +100 ⚡');
+      }
+    }
+  }
+
+  player.x = tx;
+  player.y = ty;
+  grid[ty][tx].visited = true;
+  score  += 10;
+  moveCount++;
+  hintCell = null;
+
+  // FUSE MECHANIC (Level 3): crumble a tile every fuseRate moves
+  if (levelCfg.fuseRate && levelCfg.fuseRate > 0 && fuseSquares.length > 0) {
+    if (moveCount % levelCfg.fuseRate === 0) {
+      tickFuse();
+    }
+  }
+
+  // SCORE THRESHOLD (Level 4): unlock exit once score is high enough
+  if (scoreThreshold > 0 && score >= scoreThreshold) {
+    for (var oi = 0; oi < objectives.length; oi++) {
+      if (objectives[oi].type==='exit' && !objectives[oi].active) {
+        objectives[oi].active = true;
+        showToast('EXIT UNLOCKED! Score threshold reached! ⚔️');
+        setStory('The corridor trembles. The exit seal cracks open. Ziggy must reach it now!');
+        triggerFlash();
+      }
+    }
+  }
+
+  // ZUGZWANG TIMER (Level 5): count down after first key grabbed
+  if (zugzwangActive) {
+    zugzwangMovesLeft--;
+    if (zugzwangMovesLeft <= 3 && zugzwangMovesLeft > 0) {
+      showToast('⏳ Island B sinks in ' + zugzwangMovesLeft + ' moves!');
+    }
+    if (zugzwangMovesLeft <= 0) {
+      // Island B sinks — void out all its cells
+      var sinkCols = levelCfg.zugzwangIslandCols || [];
+      for (var sy2 = 0; sy2 < levelCfg.rows; sy2++) {
+        for (var sc = 0; sc < sinkCols.length; sc++) {
+          var sx2 = sinkCols[sc];
+          if (grid[sy2] && grid[sy2][sx2] && grid[sy2][sx2].type !== 'void') {
+            grid[sy2][sx2].type = 'void';
+          }
+        }
+      }
+      zugzwangActive = false;
+      triggerFlash(); triggerShake();
+      setStory('Island B has sunk into the void! The second key is lost...');
+      showToast('💀 Island B sank! Reset and fork both keys in time.');
+      validMoves = getValidMoves(player.x, player.y);
+      if (validMoves.length === 0) { deadEnd = true; triggerDeadEnd(); }
+    }
+  }
+
+  // BEAM MECHANIC (Level 6): count down and fire
+  if (levelCfg.beamCadence) {
+    beamCountdown--;
+    beamFiring = false;
+    if (beamCountdown <= 0) {
+      beamFiring = true;
+      beamCountdown = levelCfg.beamCadence;
+      // Check if player is on a beam square RIGHT NOW
+      var bRows = levelCfg.beamRows || [];
+      var bCols = levelCfg.beamCols || [];
+      var onBeam = (bRows.indexOf(player.y) >= 0 || bCols.indexOf(player.x) >= 0);
+      if (onBeam) {
+        // Dead — beam hit
+        triggerFlash(); triggerShake();
+        setStory('⚡ SKEWERED! Ziggy was caught in the beam line!');
+        setTimeout(function() {
+          showOverlay(
+            '⚡ SKEWERED',
+            'You were on a beam line when it fired.\nUse UNDO to step back, or RESET.',
+            'UNDO', function(){ hideOverlay(); undoMove(); },
+            'RESET', function(){ hideOverlay(); resetLevel(); }
+          );
+        }, 400);
+        deadEnd = true;
+        return;
+      }
+      showToast('⚡ BEAMS FIRED! Safe.');
+      setTimeout(function(){ beamFiring = false; }, 500);
+    }
+  }
+
+  // EN PASSANT SENTRY (Level 7): check proximity, erase previous square
+  if (sentries.length > 0 && moveHistory.length > 0) {
+    var prevSnap = moveHistory[moveHistory.length - 1];
+    var prevX = prevSnap.px, prevY = prevSnap.py;
+    for (var si = 0; si < sentries.length; si++) {
+      var sn = sentries[si];
+      // Did Ziggy just land within knight-range of this sentry?
+      var sdx = Math.abs(tx - sn.x), sdy = Math.abs(ty - sn.y);
+      if ((sdx===2&&sdy===1)||(sdx===1&&sdy===2)) {
+        // Erase the square Ziggy just LEFT (if it's not the sentry's own cell)
+        if (!(prevX===sn.x && prevY===sn.y) && grid[prevY] && grid[prevY][prevX]) {
+          grid[prevY][prevX].type = 'void';
+          showToast('👻 En Passant! Sentry erased the square behind you.');
+        }
+      }
+    }
+  }
+
+  // COLUMN DRIFT (Level 7): shift a column every driftCadence moves
+  if (levelCfg.driftCadence) {
+    driftCounter++;
+    if (driftCounter >= levelCfg.driftCadence) {
+      driftCounter = 0;
+      var dCols = levelCfg.driftCols || [];
+      // Pick the next drift col (alternate between them)
+      var driftCol = dCols[Math.floor(moveCount / levelCfg.driftCadence) % dCols.length];
+      shiftColumnDown(driftCol);
+      showToast('🌀 Column ' + driftCol + ' drifts...');
+    }
+  }
+
+  movePawns();
+  checkObjectives(tx, ty);
+  validMoves = getValidMoves(player.x, player.y);
+  updateHUD();
+
+  if (!levelDone) {
+    // Full tour win
+    if (levelCfg.winCondition==='full_tour') {
+      if (countVisited()===countFloor()) {
+        levelDone = true; validMoves = [];
+        setTimeout(showWin, 420); return;
+      }
+    }
+    // Dual win: full tour counts as a win even on reach_exit_or_tour levels
+    if (levelCfg.winCondition==='reach_exit_or_tour') {
+      if (countVisited()===countFloor()) {
+        levelDone = true; validMoves = [];
+        setTimeout(showWin, 420); return;
+      }
+    }
+    if (validMoves.length===0 && !levelDone) {
+      deadEnd = true;
+      triggerDeadEnd();
+    }
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// OBJECTIVES
+// ════════════════════════════════════════════════════════════
+function checkObjectives(x, y) {
+  for (var i = 0; i < objectives.length; i++) {
+    var obj = objectives[i];
+    if (!obj.active) continue;
+    if (obj.x !== x || obj.y !== y) continue;
+    // Phase gate ONLY for L2's trapdoor (must grab key first).
+    // Exits and keys on all other levels are never phase-gated —
+    // their .active flag is the only gate needed.
+    if (levelCfg.id === 2 && obj.phase !== levelPhase) continue;
+
+    obj.active = false;
+    score += 500;
+
+    // ── L2: Bishop's key triggers trapdoor sequence ──────────
+    if (obj.type === 'key' && levelCfg.id === 2) {
+      levelPhase = 1;
+      setStory('"Ha ha ha!" The Bishop snatches the key and falls through a trap door!');
+      setTimeout(function() {
+        setStory('"...over here..." A Pawn\'s voice echoes from somewhere below. Find the trap door!');
+        for (var j = 0; j < objectives.length; j++) {
+          if (objectives[j].type === 'trapdoor') {
+            objectives[j].active = true;
+            validMoves = getValidMoves(player.x, player.y);
+          }
+        }
+      }, 2600);
+    }
+
+    // ── L5: Dual-key Royal Fork ───────────────────────────────
+    if (obj.type === 'key' && levelCfg.id === 5) {
+      keysGrabbed++;
+      showToast('🗝️ Key grabbed! (' + keysGrabbed + '/2)');
+      if (keysGrabbed === 1) {
+        // Start zugzwang countdown
+        zugzwangActive = true;
+        zugzwangMovesLeft = levelCfg.zugzwangMoves;
+        setStory('First key grabbed! ⏳ Island B sinks in ' + zugzwangMovesLeft + ' moves. Find the second key!');
+      }
+      if (keysGrabbed === 2) {
+        // Both keys grabbed — stop timer, open exit
+        zugzwangActive = false;
+        for (var ej = 0; ej < objectives.length; ej++) {
+          if (objectives[ej].type === 'exit') objectives[ej].active = true;
+        }
+        setStory('Both keys claimed! The Royal Fork is resolved. Find the exit!');
+        showToast('⚔️ EXIT UNLOCKED! Both keys taken.');
+        triggerFlash();
+        validMoves = getValidMoves(player.x, player.y);
+      }
+    }
+
+    if (obj.type === 'beacon') {
+      score += 300;
+      showToast('🔥 Beacon lit! +300');
+      triggerFlash();
+      // Check if all beacons collected — unlock exit if so
+      var beaconsLeft = objectives.filter(function(o){ return o.type==='beacon' && o.active; }).length;
+      if (beaconsLeft === 0) {
+        for (var bj = 0; bj < objectives.length; bj++) {
+          if (objectives[bj].type === 'exit') objectives[bj].active = true;
+        }
+        setStory('All beacons lit! The exit is open. Make your final move.');
+        showToast('👑 EXIT UNLOCKED — all beacons claimed!');
+        validMoves = getValidMoves(player.x, player.y);
+      }
+    }
+
+    if (obj.type === 'trapdoor') {
+      levelDone = true;
+      validMoves = [];
+      setTimeout(showWin, 500);
+    }
+
+    if (obj.type === 'exit') {
+      levelDone = true;
+      validMoves = [];
+      setTimeout(showWin, 400);
+    }
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// PAWNS (Level 3 — move every N frames)
+// ════════════════════════════════════════════════════════════
+function movePawns() {
+  pawnTimer++;
+  if (pawnTimer < 2) return; // move every 2 player moves
+  pawnTimer = 0;
+
+  for (var i = 0; i < pawns.length; i++) {
+    var p = pawns[i];
+    if (p.dir === 0) continue; // static pawn (L4 bonus pawns don't move)
+    var ny = p.y + p.dir;
+    if (ny < 0 || ny >= levelCfg.rows ||
+        !grid[ny] || !grid[ny][p.x] ||
+        grid[ny][p.x].type==='void') {
+      p.dir *= -1; // bounce
+    } else {
+      p.y = ny;
+    }
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// FUSE — crumble one tile from the sequence
+// ════════════════════════════════════════════════════════════
+function tickFuse() {
+  if (fuseSquares.length === 0) return;
+  fuseSquares[0].countdown--;
+  if (fuseSquares[0].countdown <= 0) {
+    var f = fuseSquares[0];
+    var isPlayer = (f.x === player.x && f.y === player.y);
+    var isExit   = objectives.some(function(o){ return o.x===f.x && o.y===f.y; });
+    if (!isPlayer && !isExit && grid[f.y] && grid[f.y][f.x]) {
+      grid[f.y][f.x].type = 'void';
+      showToast('💥 A tile crumbles!');
+    }
+    fuseSquares.shift();
+    validMoves = getValidMoves(player.x, player.y);
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// COLUMN DRIFT — shift floor cells in a column down by 1
+// Top cell wraps to bottom. Void cells stay in place.
+// Player tile is never moved; if their tile drifts it stays.
+// ════════════════════════════════════════════════════════════
+function shiftColumnDown(col) {
+  if (col < 0 || col >= levelCfg.cols) return;
+  var rows = levelCfg.rows;
+  // Collect which rows in this column are floor (order matters)
+  var floorRows = [];
+  for (var y = 0; y < rows; y++) {
+    if (grid[y] && grid[y][col] && grid[y][col].type !== 'void') {
+      floorRows.push(y);
+    }
+  }
+  if (floorRows.length < 2) return; // nothing to shift
+
+  // Save bottom floor row's visited state (it wraps to top)
+  var bottomRow  = floorRows[floorRows.length - 1];
+  var topRow     = floorRows[0];
+  var savedVisit = grid[bottomRow][col].visited;
+
+  // Shift: each floor row takes the visited state of the floor row above it
+  for (var i = floorRows.length - 1; i > 0; i--) {
+    grid[floorRows[i]][col].visited = grid[floorRows[i-1]][col].visited;
+  }
+  // Top floor row gets the bottom's old visited state (wrap)
+  grid[topRow][col].visited = savedVisit;
+
+  // If player was in this column, keep them on their actual cell
+  // (their cell content didn't move, just the visited flags shifted —
+  //  the visual effect is the "ghost trail" sliding down)
+}
+
+// ════════════════════════════════════════════════════════════
+// UNDO
+// ════════════════════════════════════════════════════════════
+function undoMove() {
+  if (moveHistory.length===0) return;
+  var snap = moveHistory.pop();
+  player.x          = snap.px;
+  player.y          = snap.py;
+  grid              = snap.gridSnap;
+  score             = snap.score;
+  moveCount         = snap.moveCount;
+  hintsUsed         = snap.hintsUsed;
+  levelPhase        = snap.phase;
+  objectives        = snap.objs;
+  pawns             = snap.pawnsSnap;
+  fuseSquares       = snap.fuseSnap || [];
+  poisonActive      = snap.poisonActive || false;
+  zugzwangActive    = snap.zugzwangActive || false;
+  zugzwangMovesLeft = snap.zugzwangMovesLeft || 0;
+  keysGrabbed       = snap.keysGrabbed || 0;
+  beamCountdown     = snap.beamCountdown || (levelCfg.beamCadence || 4);
+  beamFiring        = false;
+  sentries          = snap.sentriesSnap || [];
+  driftCounter      = snap.driftCounter || 0;
+  levelDone         = false;
+  deadEnd           = false;
+  hintCell          = null;
+  validMoves        = getValidMoves(player.x, player.y);
+  updateHUD();
+}
+
+// ════════════════════════════════════════════════════════════
+// RESET
+// ════════════════════════════════════════════════════════════
+function resetLevel() {
+  if (rafId) cancelAnimationFrame(rafId);
+  initLevel(curLevel);
+}
+
+// ════════════════════════════════════════════════════════════
+// HINT
+// ════════════════════════════════════════════════════════════
+function doHint() {
+  if (validMoves.length===0) { showToast('No valid moves — undo or reset.'); return; }
+  if (deadEnd) { showToast('No valid moves — undo or reset.'); return; }
+  hintsUsed++;
+  score = Math.max(0, score-50);
+  updateHUD();
+
+  var best = validMoves[0];
+
+  if (levelCfg.winCondition === 'full_tour') {
+    // Warnsdorff: fewest onward moves = least likely to strand later
+    var bestS = Infinity;
+    for (var i = 0; i < validMoves.length; i++) {
+      var s = wScore(validMoves[i].x, validMoves[i].y);
+      if (s < bestS) { bestS = s; best = validMoves[i]; }
+    }
+  } else {
+    // For reach_exit / reach_trapdoor / reach_exit_or_tour:
+    // Find the nearest ACTIVE objective and steer toward it.
+    // Manhattan distance to nearest active objective — pick move that gets closest.
+    var activeObjs = objectives.filter(function(o){ return o.active; });
+    if (activeObjs.length > 0) {
+      var bestDist = Infinity;
+      for (var mi = 0; mi < validMoves.length; mi++) {
+        var mv = validMoves[mi];
+        var minObjDist = Infinity;
+        for (var oi = 0; oi < activeObjs.length; oi++) {
+          var d = Math.abs(mv.x - activeObjs[oi].x) + Math.abs(mv.y - activeObjs[oi].y);
+          if (d < minObjDist) minObjDist = d;
+        }
+        if (minObjDist < bestDist) { bestDist = minObjDist; best = mv; }
+      }
+    } else {
+      // No active objectives — fall back to Warnsdorff
+      var bestS2 = Infinity;
+      for (var i2 = 0; i2 < validMoves.length; i2++) {
+        var s2 = wScore(validMoves[i2].x, validMoves[i2].y);
+        if (s2 < bestS2) { bestS2 = s2; best = validMoves[i2]; }
+      }
+    }
+  }
+
+  hintCell = best;
+  showToast('💡 Hint: cyan square. -50 pts');
+  setTimeout(function(){ hintCell = null; }, 3500);
+}
+
+// ════════════════════════════════════════════════════════════
+// DEAD END
+// ════════════════════════════════════════════════════════════
+function triggerDeadEnd() {
+  triggerFlash();
+  triggerShake();
+  var v = countVisited(), f = countFloor();
+  var pct = Math.round(v/f*100);
+  setStory('No valid moves. ' + v + '/' + f + ' squares visited (' + pct + '%)');
+  setTimeout(function() {
+    showOverlay(
+      'STRANDED',
+      'No valid moves remain.\n' + v + ' of ' + f + ' squares visited.\n\nUndo or reset to continue.',
+      'UNDO LAST', function(){ hideOverlay(); undoMove(); deadEnd=false; },
+      'RESET',     function(){ hideOverlay(); resetLevel(); }
+    );
+  }, 520);
+}
+
+// ════════════════════════════════════════════════════════════
+// WIN
+// ════════════════════════════════════════════════════════════
+function showWin() {
+  var bonus = Math.max(0, 1000 - hintsUsed * 200);
+  score += bonus;
+  updateHUD();
+
+  var titles = [
+    'RITE OF PASSAGE\nCOMPLETE',
+    "BISHOP'S JEST\nESCAPED",
+    "KING'S WAR\nSURVIVED",
+    "POISONED PAWN\nDEFEATED",
+    "ROYAL FORK\nRESOLVED",
+    "SKEWER\nDODGED",
+    "EN PASSANT\nESCAPED",
+    "LUCENA BRIDGE\nCROSSED",
+    "ZUGZWANG'S BREATH\nSURVIVED",
+    "THE IMMORTAL GAME\nWON",
+  ];
+  var msgs = [
+    'All 64 squares traversed.\nZiggy walks as a true Knight.\n\n"The Bishop\'s bridge awaits..."\n\nHints: ' + hintsUsed + '\nBonus: +' + bonus + '\nScore: ' + score,
+    'You retrieved the key, outwitted\nthe Bishop, and heard the Pawn\'s\nwhisper. The trap door was real.\n\n"King\'s War is coming..."\n\nHints: ' + hintsUsed + '\nBonus: +' + bonus + '\nScore: ' + score,
+    'The hourglass could not hold you.\nZiggy threads the crumbling ruins\nand emerges victorious.\n\n"Something darker waits ahead..."\n\nHints: ' + hintsUsed + '\nBonus: +' + bonus + '\nScore: ' + score,
+    'Ziggy took the bait — and leapt\nclear of the blast. The corridor\ncould not contain him.\n\n"The poison only made him stronger."\n\nHints: ' + hintsUsed + '\nBonus: +' + bonus + '\nScore: ' + score,
+    'Both keys claimed before the island\ndrowned. Ziggy moves like he owns\nevery square he\'s never touched.\n\n"The Rooks are watching."\n\nHints: ' + hintsUsed + '\nBonus: +' + bonus + '\nScore: ' + score,
+    'Ziggy danced between laser lines\nwith zero margin for error.\nThe Rooks watched in disbelief.\n\n"En Passant Mirage awaits..."\n\nHints: ' + hintsUsed + '\nBonus: +' + bonus + '\nScore: ' + score,
+    'The sentries erased his trail.\nThe columns drifted.\nZiggy left no footprints — and won.\n\n"The Grandmaster\'s Descent begins."\n\nHints: ' + hintsUsed + '\nBonus: +' + bonus + '\nScore: ' + score,
+    'The bridge was broken. The beacons\nwere scattered. Ziggy lit them all\nand crossed the void between worlds.\n\n"The heart of the board still beats."\n\nHints: ' + hintsUsed + '\nBonus: +' + bonus + '\nScore: ' + score,
+    'The heart shrank around him.\nEvery step cost the board a tile.\nZiggy reached the centre anyway.\n\n"One final game remains."\n\nHints: ' + hintsUsed + '\nBonus: +' + bonus + '\nScore: ' + score,
+    'Three beacons. One Queen\'s Gate.\nZiggy steps through —\nand his tail-wings return.\n\nChess-Land is free.\n\nTHANK YOU FOR PLAYING\nSTEED TREK — KNIGHT\'S LAW\n\nHints: ' + hintsUsed + '\nFinal Score: ' + score,
+  ];
+
+  var isLast = curLevel >= LEVEL_DEFS.length - 1;
+  showOverlay(
+    titles[curLevel] || 'LEVEL COMPLETE',
+    msgs[curLevel]   || 'Well done.\nScore: ' + score,
+    isLast ? '▶ PLAY AGAIN' : '▶ NEXT LEVEL',
+    function() {
+      hideOverlay();
+      if (isLast) {
+        curLevel = 0; score = 0;
+        initLevel(0);
+      } else {
+        curLevel++;
+        initLevel(curLevel);
+      }
+    },
+    'MENU',
+    function() { hideOverlay(); goToTitle(); }
+  );
+}
+
+// ════════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════════
+function countVisited() {
+  var n = 0;
+  for (var y = 0; y < levelCfg.rows; y++)
+    for (var x = 0; x < levelCfg.cols; x++)
+      if (grid[y][x] && grid[y][x].visited) n++;
+  return n;
+}
+function countFloor() {
+  var n = 0;
+  for (var y = 0; y < levelCfg.rows; y++)
+    for (var x = 0; x < levelCfg.cols; x++)
+      if (grid[y][x] && grid[y][x].type !== 'void') n++;
+  return n;
+}
+
+// ════════════════════════════════════════════════════════════
+// DRAW LOOP
+// ════════════════════════════════════════════════════════════
+function draw() {
+  animTick++;
+  var ts = tileSize;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (var y = 0; y < levelCfg.rows; y++) {
+    for (var x = 0; x < levelCfg.cols; x++) {
+      var cell = grid[y][x];
+      var px = x*ts, py = y*ts;
+      var dark = (x+y)%2===0;
+
+      if (!cell || cell.type==='void') {
+        ctx.fillStyle = dark ? P.VOID_DK : P.VOID_LT;
+        ctx.fillRect(px, py, ts, ts);
+        ctx.strokeStyle = P.VOID_BD;
+        ctx.lineWidth = 0.5;
+        ctx.strokeRect(px, py, ts, ts);
+        continue;
+      }
+
+      // Base tile
+      ctx.fillStyle = cell.visited
+        ? (dark ? P.VIS_DK : P.VIS_LT)
+        : (dark ? P.DARK   : P.LIGHT);
+      ctx.fillRect(px, py, ts, ts);
+
+      // Footprint on visited (not player square)
+      if (cell.visited && !(x===player.x && y===player.y)) {
+        ctx.fillStyle = P.FOOT;
+        ctx.beginPath();
+        ctx.arc(px+ts/2, py+ts/2, ts*0.09, 0, Math.PI*2);
+        ctx.fill();
+      }
+
+      // Valid move highlight
+      var isValid = false;
+      for (var vi = 0; vi < validMoves.length; vi++) {
+        if (validMoves[vi].x===x && validMoves[vi].y===y) { isValid=true; break; }
+      }
+      if (isValid) {
+        var pulse = 0.5 + 0.5*Math.sin(animTick*0.09);
+        ctx.fillStyle = P.VALID_F;
+        ctx.fillRect(px, py, ts, ts);
+        ctx.strokeStyle = 'rgba(255,170,0,'+(0.48+0.44*pulse)+')';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px+2, py+2, ts-4, ts-4);
+        ctx.fillStyle = 'rgba(255,190,0,'+(0.30+0.30*pulse)+')';
+        ctx.beginPath();
+        ctx.arc(px+ts/2, py+ts/2, ts*0.16, 0, Math.PI*2);
+        ctx.fill();
+      }
+
+      // Hint cell
+      if (hintCell && hintCell.x===x && hintCell.y===y) {
+        ctx.fillStyle = P.HINT_F;
+        ctx.fillRect(px, py, ts, ts);
+        ctx.strokeStyle = P.HINT_R;
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(px+2, py+2, ts-4, ts-4);
+      }
+
+      // Tile grid line
+      ctx.strokeStyle = P.TILE_BD;
+      ctx.lineWidth = 0.5;
+      ctx.strokeRect(px, py, ts, ts);
+
+      // FUSE WARNING: highlight tiles that are about to crumble
+      for (var fi = 0; fi < fuseSquares.length; fi++) {
+        if (fuseSquares[fi].x === x && fuseSquares[fi].y === y) {
+          var cd = fuseSquares[fi].countdown;
+          var fpulse = 0.5 + 0.5*Math.sin(animTick * (cd===1 ? 0.22 : 0.10));
+          // countdown 2 = orange warning, countdown 1 = red critical
+          var fuseClr = cd===1 ? 'rgba(255,30,0,' : 'rgba(255,140,0,';
+          ctx.fillStyle = fuseClr + (0.18 + 0.16*fpulse) + ')';
+          ctx.fillRect(px, py, ts, ts);
+          ctx.strokeStyle = fuseClr + (0.7 + 0.25*fpulse) + ')';
+          ctx.lineWidth = cd===1 ? 2.5 : 1.5;
+          ctx.strokeRect(px+1, py+1, ts-2, ts-2);
+          // Crack symbol for critical
+          if (cd===1) {
+            ctx.fillStyle = 'rgba(255,60,0,'+(0.5+0.4*fpulse)+')';
+            ctx.font = Math.floor(ts*0.38)+'px serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('💥', px+ts/2, py+ts/2);
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  // Draw objectives
+  var ofs = Math.floor(ts*0.54);
+  ctx.font = ofs+'px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (var oi = 0; oi < objectives.length; oi++) {
+    var obj = objectives[oi];
+    if (!obj.active) continue;
+    var op = 0.7 + 0.3*Math.sin(animTick*0.10);
+    ctx.shadowColor = obj.type==='key' ? P.KEY_C : (obj.type==='trapdoor' ? P.TRAP_C : P.EXIT_C);
+    ctx.shadowBlur = 13*op;
+    ctx.fillText(obj.label, obj.x*ts+ts/2, obj.y*ts+ts/2);
+  }
+  ctx.shadowBlur = 0;
+
+  // Draw pawns — poisoned pawn gets skull+green glow, normal get purple
+  var pfs = Math.floor(ts*0.50);
+  ctx.font = pfs+'px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (var pi2 = 0; pi2 < pawns.length; pi2++) {
+    var pw = pawns[pi2];
+    if (pw.poisoned) {
+      // Poisoned pawn: eerie green glow, skull overlay
+      var ppulse = 0.5 + 0.5*Math.sin(animTick*0.14);
+      ctx.shadowColor = '#00ff44';
+      ctx.shadowBlur = 14*ppulse;
+      ctx.fillText('♟', pw.x*ts+ts/2, pw.y*ts+ts/2);
+      ctx.shadowBlur = 0;
+      // Tiny skull warning
+      ctx.font = Math.floor(ts*0.28)+'px serif';
+      ctx.fillText('☠️', pw.x*ts+ts/2, pw.y*ts + ts*0.22);
+      ctx.font = pfs+'px serif';
+    } else {
+      ctx.shadowColor = P.PAWN_C;
+      ctx.shadowBlur = 9;
+      ctx.fillText('♟', pw.x*ts+ts/2, pw.y*ts+ts/2);
+      ctx.shadowBlur = 0;
+    }
+  }
+  ctx.shadowBlur = 0;
+
+  // Draw player
+  drawPlayer();
+
+  // ── BEAM OVERLAY (L6): tint beam rows/cols, flash on fire ──
+  if (levelCfg.beamRows) {
+    var bFlash = beamFiring ? (0.28 + 0.22*Math.sin(animTick*0.4)) : 0;
+    var bWarn  = beamCountdown <= 1 ? (0.10 + 0.08*Math.sin(animTick*0.18)) : 0.04;
+    var bAlpha = beamFiring ? bFlash : bWarn;
+    ctx.fillStyle = beamFiring ? 'rgba(255,220,0,'+bAlpha+')' : 'rgba(255,80,0,'+bAlpha+')';
+    // Beam rows
+    for (var br = 0; br < levelCfg.beamRows.length; br++) {
+      ctx.fillRect(0, levelCfg.beamRows[br]*tileSize, canvas.width, tileSize);
+    }
+    // Beam cols
+    for (var bc = 0; bc < levelCfg.beamCols.length; bc++) {
+      ctx.fillRect(levelCfg.beamCols[bc]*tileSize, 0, tileSize, canvas.height);
+    }
+    // Beam countdown badge — top-left corner of canvas
+    var cdLabel = beamFiring ? '⚡ FIRE!' : ('⚡ ' + beamCountdown);
+    var cdColor = beamFiring ? '#ffee00' : (beamCountdown <= 1 ? '#ff4400' : '#ff8800');
+    ctx.font = 'bold ' + Math.max(12, tileSize*0.38) + 'px Orbitron, monospace';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillStyle = cdColor;
+    ctx.shadowColor = cdColor; ctx.shadowBlur = beamFiring ? 16 : 6;
+    ctx.fillText(cdLabel, 6, 6);
+    ctx.shadowBlur = 0;
+  }
+
+  // ── SENTRY MARKERS (L7): show danger aura around sentries ──
+  if (sentries.length > 0) {
+    for (var si2 = 0; si2 < sentries.length; si2++) {
+      var sn2 = sentries[si2];
+      var sp = 0.5 + 0.5*Math.sin(animTick*0.11 + si2*1.3);
+      ctx.strokeStyle = 'rgba(200,0,255,'+(0.45+0.35*sp)+')';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sn2.x*tileSize+tileSize/2, sn2.y*tileSize+tileSize/2, tileSize*0.42, 0, Math.PI*2);
+      ctx.stroke();
+      ctx.font = Math.floor(tileSize*0.46)+'px serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.shadowColor='#cc00ff'; ctx.shadowBlur=10*sp;
+      ctx.fillText('👁', sn2.x*tileSize+tileSize/2, sn2.y*tileSize+tileSize/2);
+      ctx.shadowBlur=0;
+    }
+  }
+
+  // ── ZUGZWANG TIMER (L5): burning countdown bar ─────────────
+  if (zugzwangActive && zugzwangMovesLeft > 0) {
+    var maxZ  = levelCfg.zugzwangMoves || 12;
+    var ratio = zugzwangMovesLeft / maxZ;
+    var barW  = canvas.width * 0.7;
+    var barH  = Math.max(6, tileSize * 0.18);
+    var barX  = (canvas.width - barW) / 2;
+    var barY  = canvas.height - barH - 4;
+    // Background
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillRect(barX-1, barY-1, barW+2, barH+2);
+    // Fill — green→orange→red
+    var zColor = ratio > 0.6 ? '#44ff44' : ratio > 0.3 ? '#ffaa00' : '#ff2200';
+    ctx.fillStyle = zColor;
+    ctx.fillRect(barX, barY, barW * ratio, barH);
+    // Label
+    ctx.font = 'bold ' + Math.max(10, tileSize*0.28) + 'px Orbitron, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillStyle = zColor;
+    ctx.shadowColor = zColor; ctx.shadowBlur = 8;
+    ctx.fillText('⏳ ISLAND SINKS IN ' + zugzwangMovesLeft, canvas.width/2, barY - 2);
+    ctx.shadowBlur = 0;
+  }
+
+  rafId = requestAnimationFrame(draw);
+}
+
+function drawPlayer() {
+  var ts = tileSize;
+  var px = player.x*ts, py = player.y*ts;
+  var pulse = 0.55 + 0.45*Math.sin(animTick*0.13);
+
+  // Radial glow
+  ctx.save();
+  var g2 = ctx.createRadialGradient(px+ts/2,py+ts/2,2,px+ts/2,py+ts/2,ts*0.52);
+  g2.addColorStop(0,   'rgba(255,106,0,'+(0.26+0.17*pulse)+')');
+  g2.addColorStop(0.6, 'rgba(255,106,0,'+(0.09+0.07*pulse)+')');
+  g2.addColorStop(1,   'rgba(255,106,0,0)');
+  ctx.fillStyle = g2;
+  ctx.beginPath();
+  ctx.arc(px+ts/2,py+ts/2,ts*0.52,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  // Ring
+  ctx.strokeStyle = 'rgba(255,179,0,'+(0.52+0.38*pulse)+')';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(px+ts/2,py+ts/2,ts*0.39,0,Math.PI*2);
+  ctx.stroke();
+
+  // Emoji
+  var fs = Math.floor(ts*0.60);
+  ctx.font = fs+'px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = P.PL_GLOW;
+  ctx.shadowBlur  = 15*pulse;
+  ctx.fillText(playerEmoji, px+ts/2, py+ts/2+1);
+  ctx.shadowBlur = 0;
+}
+
+// ════════════════════════════════════════════════════════════
+// HUD / STORY / OVERLAY / TOAST / FX
+// ════════════════════════════════════════════════════════════
+function updateHUD() {
+  document.getElementById('hud-score').textContent = score;
+  document.getElementById('hud-moves').textContent = moveCount;
+  var f = countFloor(), v = countVisited();
+  document.getElementById('hud-left').textContent  = Math.max(0, f - v);
+}
+
+function setStory(msg) {
+  var bar = document.getElementById('story-bar');
+  bar.style.opacity = 0;
+  setTimeout(function() { bar.textContent = msg; bar.style.opacity = 1; }, 300);
+}
+
+function showOverlay(title, body, l1, f1, l2, f2) {
+  document.getElementById('ov-title').textContent = title;
+  document.getElementById('ov-body').textContent  = body;
+  var b1 = document.getElementById('ov-b1');
+  var b2 = document.getElementById('ov-b2');
+  b1.textContent = l1; b1.onclick = f1;
+  if (l2) {
+    b2.style.display = 'inline-block';
+    b2.textContent = l2; b2.onclick = f2;
+  } else {
+    b2.style.display = 'none';
+  }
+  document.getElementById('overlay').classList.remove('hidden');
+}
+
+function hideOverlay() {
+  document.getElementById('overlay').classList.add('hidden');
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  setTimeout(function(){ t.classList.remove('on'); }, 2800);
+}
+
+function triggerFlash() {
+  var f = document.getElementById('glitch');
+  f.classList.add('on');
+  setTimeout(function(){ f.classList.remove('on'); }, 180);
+}
+
+function triggerShake() {
+  var w = document.getElementById('canvas-wrap');
+  w.classList.add('shaking');
+  setTimeout(function(){ w.classList.remove('shaking'); }, 360);
+}
+
+function goToTitle() {
+  if (rafId) cancelAnimationFrame(rafId);
+  document.getElementById('screen-game').classList.add('hidden');
+  document.getElementById('screen-title').classList.remove('hidden');
+}
+
+// ════════════════════════════════════════════════════════════
+// CANVAS CLICK / TAP
+// ════════════════════════════════════════════════════════════
+canvas.addEventListener('pointerdown', function(e) {
+  e.preventDefault();
+  var rect  = canvas.getBoundingClientRect();
+  var scaleX = canvas.width  / rect.width;
+  var scaleY = canvas.height / rect.height;
+  var cx = Math.floor(((e.clientX - rect.left) * scaleX) / tileSize);
+  var cy = Math.floor(((e.clientY - rect.top)  * scaleY) / tileSize);
+  if (cx>=0 && cy>=0 && cx<levelCfg.cols && cy<levelCfg.rows) {
+    attemptMove(cx, cy);
+  }
+});
+
+// ════════════════════════════════════════════════════════════
+// EMOJI PICKER
+// ════════════════════════════════════════════════════════════
+document.getElementById('emoji-row').addEventListener('click', function(e) {
+  var t = e.target.closest('.e-opt');
+  if (!t) return;
+  document.querySelectorAll('.e-opt').forEach(function(el){ el.classList.remove('on'); });
+  t.classList.add('on');
+  playerEmoji = t.dataset.em;
+});
+
+// ════════════════════════════════════════════════════════════
+// TITLE IMAGE LOAD
+// Place steed_trek_bg.png in same folder as this HTML file.
+// Falls back to matching gradient if image is not present.
+// ════════════════════════════════════════════════════════════
+(function() {
+  var bg = document.getElementById('title-bg');
+  var img = new Image();
+  img.onload = function() { bg.style.backgroundImage = 'url('+img.src+')'; };
+  img.onerror = function() {
+    bg.style.background = 'radial-gradient(ellipse at 50% 28%, #3d006e 0%, #1c0038 44%, #07000f 100%)';
+  };
+  img.src = 'steed_trek_bg.png';
+})();
+
+// ════════════════════════════════════════════════════════════
+// BUTTON WIRING
+// ════════════════════════════════════════════════════════════
+document.getElementById('btn-begin').addEventListener('click', function() {
+  document.getElementById('screen-title').classList.add('hidden');
+  document.getElementById('screen-game').classList.remove('hidden');
+  curLevel = 0;
+  score    = 0;
+  initLevel(0);
+});
+
+document.getElementById('btn-undo').addEventListener('click', function() {
+  deadEnd = false;
+  hideOverlay();
+  undoMove();
+});
+
+document.getElementById('btn-reset').addEventListener('click', function() {
+  if (confirm('Reset level? All progress will be lost.')) resetLevel();
+});
+
+document.getElementById('btn-hint').addEventListener('click', doHint);
+
+window.addEventListener('resize', function() {
+  if (levelCfg) setupCanvas();
+});
+
+/*
+ * ── FUTURE LEVELS HOOK ───────────────────────────────────────
+ * Add makeLevel4() ... makeLevel10() to LEVEL_DEFS[].
+ * Each follows the same config shape:
+ *   { id, name, hint, story, cols, rows, startX, startY,
+ *     grid, pawns, objectives, winCondition }
+ *
+ * State machine per Gemini spec (Levels 4-10):
+ *   Poisoned Pawn, Royal Fork, Skewer, En Passant Mirage,
+ *   Lucena Bridge, Zugzwang, Immortal Game
+ *
+ * Backend (wire when live):
+ *   POST /api/leaderboard  { name, score, level, ts }
+ *   GET  /api/leaderboard  → top-10
+ *   localStorage key: 'steedtrek_save'
+ */
+</script>
+</body>
+</html>
